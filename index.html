@@ -25,6 +25,7 @@ h1{font-size:clamp(38px,6vw,68px);line-height:1.04;margin:16px 0}h2{font-size:25
 .availability{padding:15px 18px;border-radius:12px;font-size:20px;font-weight:800}.availability.allowed{background:#e4f3e7;color:#17632d}.availability.blocked{background:#ffebe8;color:#9b1c28}
 .table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:560px}th,td{text-align:left;padding:13px 10px;border-bottom:1px solid #eadfd7;vertical-align:middle}th{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#796e67}td button{padding:8px 11px;font-size:13px}tbody tr:last-child td{border-bottom:0}.empty{color:#81756d}.alert{padding:12px 14px;border-left:4px solid #aa2538;background:#fff0ec;border-radius:8px;margin:8px 0}.status{display:inline-block;padding:5px 9px;border-radius:20px;background:#eee7dd;font-size:12px}.status.ok{background:#e2eee3;color:#255331}.status.late{background:#fae3e1;color:#8d1c24}.message{font-weight:700;color:#6b1c28}.admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.admin-grid .panel{margin:0}.log{max-height:360px;overflow:auto}.log p{border-bottom:1px solid #eadfd7;padding-bottom:10px;font-size:14px}
 .message{font-weight:800;font-size:19px;padding:14px;border-radius:12px}.message:empty{display:none}.message.success{color:#17632d;background:#e4f3e7}.message.error{color:#9b1c28;background:#ffebe8}
+.login-card{max-width:460px;margin:18px auto}.login-card form{max-width:none}.login-card button{width:100%}
 footer{max-width:1180px;margin:auto;padding:0 24px 24px;color:#fff1e9;font-size:12px;text-align:center}
 @media(max-width:760px){header{padding:18px;align-items:flex-start;gap:15px;flex-direction:column}header nav{flex-wrap:wrap}main{padding:0 14px}.hero{padding:28px;min-height:420px}.stats{grid-template-columns:1fr}.grid,.admin-grid{grid-template-columns:1fr}.panel{padding:20px}.page-head{display:block}}
 </style>
@@ -56,36 +57,80 @@ footer{max-width:1180px;margin:auto;padding:0 24px 24px;color:#fff1e9;font-size:
 </section>
 <section id="admin">
   <div class="page-head"><div><div class="eyebrow">Управление пилотом</div><h1>Панель администратора</h1></div><a href="#home">← На главную</a></div>
-  <div class="stats"><div class="stat"><span>Всего аксессуаров</span><strong id="adminTotal">—</strong></div><div class="stat"><span>Активных аренд</span><strong id="adminActive">—</strong></div><div class="stat"><span>Просрочек</span><strong id="adminLate">—</strong></div></div>
-  <div class="admin-grid">
-    <div class="panel"><h2>Режим выдачи</h2><p class="sub">Можно менять в любой момент. Возврат доступен всегда.</p><label for="issueMode">Настройка</label><select id="issueMode"><option value="auto">Автоматически — только на перемене</option><option value="open">Разрешена вручную</option><option value="closed">Запрещена</option></select><p id="modeText"></p></div>
-    <div class="panel"><h2>Требуют внимания</h2><div id="notices"></div></div>
+  <div id="adminLogin" class="panel login-card">
+    <h2>Вход администратора</h2>
+    <p>Панель доступна после проверки пароля сервером.</p>
+    <form id="adminLoginForm"><label for="adminPassword">Пароль</label><input id="adminPassword" type="password" autocomplete="current-password" required><button>Войти</button></form>
+    <p id="adminLoginMessage" class="message" aria-live="polite"></p>
   </div>
-  <div class="panel"><h2>Активные аренды</h2><div class="table-wrap"><table><thead><tr><th>Ученик</th><th>Аксессуар</th><th>Вернуть к</th><th></th></tr></thead><tbody id="activeRows"></tbody></table></div></div>
-  <div class="panel"><h2>Склад</h2><form id="itemForm"><div class="grid"><div><label for="itemCode">Новый код (только цифры)</label><input id="itemCode" inputmode="numeric" pattern="[0-9]+" title="Введите только цифры" required></div><div><label for="itemName">Название</label><input id="itemName" required></div></div><button>Добавить аксессуар</button></form><div class="table-wrap"><table><thead><tr><th>Код</th><th>Название</th><th>Статус</th><th>Действие</th></tr></thead><tbody id="itemRows"></tbody></table></div></div>
-  <div class="panel"><h2>Журнал действий</h2><div class="log" id="logRows"></div></div>
+  <div id="adminContent" hidden>
+    <div class="stats"><div class="stat"><span>Всего аксессуаров</span><strong id="adminTotal">—</strong></div><div class="stat"><span>Активных аренд</span><strong id="adminActive">—</strong></div><div class="stat"><span>Просрочек</span><strong id="adminLate">—</strong></div></div>
+    <div class="panel"><button id="adminLogout" class="button light">Выйти из панели</button></div>
+    <div class="admin-grid">
+      <div class="panel"><h2>Режим выдачи</h2><p class="sub">Можно менять в любой момент. Возврат доступен всегда.</p><label for="issueMode">Настройка</label><select id="issueMode"><option value="auto">Автоматически — только на перемене</option><option value="open">Разрешена вручную</option><option value="closed">Запрещена</option></select><p id="modeText"></p></div>
+      <div class="panel"><h2>Требуют внимания</h2><div id="notices"></div></div>
+    </div>
+    <div class="panel"><h2>Активные аренды</h2><div class="table-wrap"><table><thead><tr><th>Ученик</th><th>Аксессуар</th><th>Вернуть к</th><th></th></tr></thead><tbody id="activeRows"></tbody></table></div></div>
+    <div class="panel"><h2>Склад</h2><form id="itemForm"><div class="grid"><div><label for="itemCode">Новый код (только цифры)</label><input id="itemCode" inputmode="numeric" pattern="[0-9]+" title="Введите только цифры" required></div><div><label for="itemName">Название</label><input id="itemName" required></div></div><button>Добавить аксессуар</button></form><div class="table-wrap"><table><thead><tr><th>Код</th><th>Название</th><th>Статус</th><th>Действие</th></tr></thead><tbody id="itemRows"></tbody></table></div></div>
+    <div class="panel"><h2>Журнал действий</h2><div class="log" id="logRows"></div></div>
+  </div>
 </section>
 <p id="message" class="message" aria-live="polite"></p>
 </main>
 <footer>WEARLY · школьный проект по аренде праздничных аксессуаров</footer>
 <script>
 (async()=>{
-const res=await fetch('/api/state');let db=await res.json();db.issueMode=db.issueMode||'auto';
-const $=id=>document.getElementById(id),now=()=>new Date().toISOString();
-const save=async()=>{const r=await fetch('/api/state',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(db)});if(!r.ok)throw Error('Не удалось сохранить')};
+const $=id=>document.getElementById(id);
+let publicState=null,adminState=null,adminLoading=null;
+const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 function message(text,type='success'){$('message').textContent=text;$('message').className='message '+type}
-function active(){return db.rentals.filter(r=>!r.returnedAt)}
-function label(r){return `${r.studentName}, ${r.group}`}
-function log(kind,code,person,extra='',group=''){db.events.unshift({kind,hatId:code,person,details:extra,group,at:now()})}
+async function getPublicState(){const r=await fetch('/api/public/state',{cache:'no-store'});if(!r.ok)throw Error('Не удалось загрузить сайт');return await r.json()}
+async function postJson(path,payload){const r=await fetch(path,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});let data={};try{data=await r.json()}catch{}if(!r.ok)throw Error(data.error||'Не удалось выполнить запрос');return data}
+function active(state){return (state?.rentals||[]).filter(r=>!r.returnedAt)}
+function label(r){return `${escapeHtml(r.studentName)}, ${escapeHtml(r.group)}`}
+async function loadAdmin(){
+  if(adminLoading)return adminLoading;
+  adminLoading=(async()=>{try{const r=await fetch('/api/admin/state',{cache:'no-store',credentials:'same-origin'});if(r.status===401){adminState=null;return false}if(!r.ok)throw Error('Не удалось загрузить панель');adminState=await r.json();return true}catch(err){adminState=null;message(err.message,'error');return false}finally{adminLoading=null}})();
+  return adminLoading;
+}
+async function refreshPublic(){publicState=await getPublicState();render()}
 const starts=['08:30','09:25','10:25','11:25','12:30','13:25','14:20','16:00'],ends=['09:15','10:10','11:10','12:10','13:15','14:10','15:05','16:45'];
 function dueTime(){const d=new Date(),m=d.getHours()*60+d.getMinutes(),mins=x=>{const [h,n]=x.split(':').map(Number);return h*60+n};let i=-1,onBreak=false;for(let j=0;j<8;j++){if(m>=mins(starts[j])&&m<mins(ends[j])){i=j;break}if(j<7&&m>=mins(ends[j])&&m<mins(starts[j+1])){i=j+1;onBreak=true;break}}if(m<mins(starts[0]))i=0;if(i<0)return null;const t=i===7?ends[7]:starts[i+1],out=new Date();out.setHours(...t.split(':').map(Number),0,0);return {date:out,onBreak}}
-function route(){document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('active','#'+s.id===location.hash||(!location.hash&&s.id==='home')));render()}
-function render(){const d=new Date(),slot=dueTime(),mode=db.issueMode||'auto',late=active().filter(r=>new Date(r.dueAt)<=d);$('clock').textContent=d.toLocaleTimeString('ru-RU');$('statTotal').textContent=db.hats.length;$('statAvailable').textContent=db.hats.length-active().length;$('statActive').textContent=active().length;$('adminTotal').textContent=db.hats.length;$('adminActive').textContent=active().length;$('adminLate').textContent=late.length;$('noticeCount').textContent=late.length?`(${late.length})`:'';const allowed=mode==='open'||(mode==='auto'&&slot?.onBreak);$('lesson').className='sub availability '+(allowed?'allowed':'blocked');$('modeText').className='availability '+(allowed?'allowed':'blocked');$('lesson').textContent=mode==='closed'?'Выдача закрыта администратором.':mode==='open'?'Аренда разрешена администратором.':slot?.onBreak?`Аренда разрешена · перемена · вернуть к ${slot.date.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}.`:'Сейчас взять нельзя · в автоматическом режиме выдача доступна только на перемене.';$('modeText').textContent=mode==='auto'?(slot?.onBreak?'Выдача разрешена сейчас · перемена':'Выдача временно закрыта · ждём перемену'):mode==='open'?'Выдача разрешена администратором':'Выдача запрещена администратором';$('issueMode').value=mode;$('notices').innerHTML=late.map(r=>`<div class="alert">Просрочка: ${label(r)} · ${r.hatId} · срок ${new Date(r.dueAt).toLocaleString('ru-RU')}</div>`).join('')||'<p class="empty">Просрочек нет.</p>';$('activeRows').innerHTML=active().map(r=>`<tr><td>${label(r)}</td><td>${r.hatId}</td><td>${new Date(r.dueAt).toLocaleString('ru-RU')}</td><td><button data-close="${r.id}">На склад</button></td></tr>`).join('')||'<tr><td class="empty" colspan="4">Сейчас ничего не взято.</td></tr>';$('itemRows').innerHTML=db.hats.map(h=>{const r=active().find(x=>x.hatId===h.id);return `<tr><td>${h.id}</td><td>${h.name}</td><td><span class="status ${r?'':'ok'}">${r?'В аренде':'На складе'}</span></td><td>${r?`<button data-stock="${r.id}">Поставить на склад</button>`:''}<button data-delete="${h.id}">Удалить</button></td></tr>`}).join('')||'<tr><td colspan="4" class="empty">Склад пуст.</td></tr>';$('logRows').innerHTML=db.events.slice(0,100).map(e=>`<p>${new Date(e.at).toLocaleString('ru-RU')} · <b>${e.kind}</b> · ${e.hatId||''} · ${e.person||''}${e.group?` · ${e.group}`:''}</p>`).join('')||'<p class="empty">Записей пока нет.</p>';document.querySelectorAll('[data-close],[data-stock]').forEach(b=>b.onclick=async()=>{const r=db.rentals.find(x=>x.id===b.dataset.close||x.id===b.dataset.stock);if(r&&!r.returnedAt){r.returnedAt=now();r.closedByAdmin=true;log('Отмечена на складе',r.hatId,'Администратор','',label(r));await save();render()}});document.querySelectorAll('[data-delete]').forEach(b=>b.onclick=async()=>{const id=b.dataset.delete,r=active().find(x=>x.hatId===id);if(!confirm(`Удалить ${id}${r?' и закрыть активную аренду':''}?`))return;if(r){r.returnedAt=now();r.nonReturn=true}db.hats=db.hats.filter(h=>h.id!==id);log('Удалён',id,'Администратор');await save();render()})}
-$('issueMode').onchange=async e=>{db.issueMode=e.target.value;log('Режим выдачи изменён','','Администратор',e.target.options[e.target.selectedIndex].text);await save();render()};
-$('takeForm').onsubmit=async e=>{e.preventDefault();const code=$('takeCode').value.trim(),hat=db.hats.find(h=>h.id===code),mode=db.issueMode||'auto',due=dueTime();if(!/^\d+$/.test(code))return message('Код должен содержать только цифры.','error');if(mode==='closed')return message('Выдача закрыта администратором.','error');if(mode==='auto'&&(!due||!due.onBreak))return message('В автоматическом режиме взять можно только на перемене.','error');if(!hat||active().some(r=>r.hatId===code))return message('Код не найден или аксессуар уже взяли.','error');const person=$('last').value.trim()+' '+$('first').value.trim(),group=$('className').value.trim();if(active().some(r=>r.studentName.toLowerCase()===person.toLowerCase()&&r.group.toLowerCase()===group.toLowerCase()))return message('Один аксессуар в одни руки: сначала верните уже взятый.','error');const end=due?due.date:new Date(Date.now()+45*60000),r={id:'R'+Date.now(),hatId:code,studentName:person,group,dueAt:end.toISOString(),returnedAt:null};db.rentals.push(r);log('Взял',code,person,'',group);await save();e.target.reset();message('Аренда записана.');render()};
-$('returnForm').onsubmit=async e=>{e.preventDefault();const code=$('returnCode').value.trim(),r=active().find(x=>x.hatId===code);if(!/^\d+$/.test(code))return message('Код должен содержать только цифры.','error');if(!r)return message('Активная аренда не найдена.','error');const person=$('returnLast').value.trim()+' '+$('returnFirst').value.trim(),group=$('returnClass').value.trim();r.returnedAt=now();r.returnedBy=person;r.returnGroup=group;log('Вернул',code,person,'',group);await save();e.target.reset();message('Возврат записан.');render()};
-$('itemForm').onsubmit=async e=>{e.preventDefault();const id=$('itemCode').value.trim();if(!/^\d+$/.test(id))return message('Код должен содержать только цифры.','error');if(db.hats.some(h=>h.id===id))return message('Такой код уже есть.','error');db.hats.push({id,name:$('itemName').value.trim()});log('Добавлен',id,'Администратор');await save();e.target.reset();render()};
-window.addEventListener('hashchange',route);setInterval(async()=>{const r=await fetch('/api/state',{cache:'no-store'});if(r.ok){db=await r.json();render()}},5000);route();
+function renderAdmin(){
+  if(!adminState)return;
+  const d=new Date(),rentals=active(adminState),late=rentals.filter(r=>new Date(r.dueAt)<=d),mode=adminState.issueMode||'auto';
+  $('adminTotal').textContent=adminState.hats.length;$('adminActive').textContent=rentals.length;$('adminLate').textContent=late.length;$('noticeCount').textContent=late.length?`(${late.length})`:'';
+  $('issueMode').value=mode;$('modeText').className='availability '+(mode==='open'?'allowed':'blocked');
+  $('modeText').textContent=mode==='auto'?'Выдача доступна только на перемене.':mode==='open'?'Выдача разрешена администратором.':'Выдача запрещена администратором.';
+  $('notices').innerHTML=late.map(r=>`<div class="alert">Просрочка: ${label(r)} · ${escapeHtml(r.hatId)} · срок ${escapeHtml(new Date(r.dueAt).toLocaleString('ru-RU'))}</div>`).join('')||'<p class="empty">Просрочек нет.</p>';
+  $('activeRows').innerHTML=rentals.map(r=>`<tr><td>${label(r)}</td><td>${escapeHtml(r.hatId)}</td><td>${escapeHtml(new Date(r.dueAt).toLocaleString('ru-RU'))}</td><td><button data-close="${escapeHtml(r.id)}">На склад</button></td></tr>`).join('')||'<tr><td class="empty" colspan="4">Сейчас ничего не взято.</td></tr>';
+  $('itemRows').innerHTML=adminState.hats.map(h=>{const r=rentals.find(x=>String(x.hatId)===String(h.id));return `<tr><td>${escapeHtml(h.id)}</td><td>${escapeHtml(h.name)}</td><td><span class="status ${r?'':'ok'}">${r?'В аренде':'На складе'}</span></td><td>${r?`<button data-stock="${escapeHtml(r.id)}">Поставить на склад</button>`:''}<button data-delete="${escapeHtml(h.id)}">Удалить</button></td></tr>`}).join('')||'<tr><td colspan="4" class="empty">Склад пуст.</td></tr>';
+  $('logRows').innerHTML=adminState.events.slice(0,100).map(e=>`<p>${escapeHtml(new Date(e.at).toLocaleString('ru-RU'))} · <b>${escapeHtml(e.kind)}</b> · ${escapeHtml(e.hatId||'')} · ${escapeHtml(e.person||'')}${e.group?` · ${escapeHtml(e.group)}`:''}</p>`).join('')||'<p class="empty">Записей пока нет.</p>';
+  document.querySelectorAll('[data-close],[data-stock]').forEach(b=>b.onclick=async()=>{try{const result=await postJson('/api/admin/close-rental',{rentalId:b.dataset.close||b.dataset.stock});adminState=result.state;publicState=await getPublicState();render()}catch(err){message(err.message,'error')}});
+  document.querySelectorAll('[data-delete]').forEach(b=>b.onclick=async()=>{const id=b.dataset.delete,r=rentals.find(x=>String(x.hatId)===String(id));if(!confirm(`Удалить ${id}${r?' и закрыть активную аренду':''}?`))return;try{const result=await postJson('/api/admin/items',{action:'delete',code:id});adminState=result.state;publicState=await getPublicState();render()}catch(err){message(err.message,'error')}});
+}
+function render(){
+  const d=new Date(),slot=dueTime(),mode=publicState?.issueMode||'auto';
+  $('clock').textContent=d.toLocaleTimeString('ru-RU');
+  if(publicState){$('statTotal').textContent=publicState.hats.length;$('statAvailable').textContent=publicState.hats.filter(h=>h.available).length;$('statActive').textContent=publicState.activeCount;}
+  const allowed=mode==='open'||(mode==='auto'&&slot?.onBreak);
+  $('lesson').className='sub availability '+(allowed?'allowed':'blocked');
+  $('lesson').textContent=mode==='closed'?'Выдача закрыта администратором.':mode==='open'?'Аренда разрешена администратором.':slot?.onBreak?`Аренда разрешена · перемена · вернуть к ${slot.date.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}.`:'Сейчас взять нельзя · в автоматическом режиме выдача доступна только на перемене.';
+  const adminPage=location.hash==='#admin';
+  $('adminLogin').hidden=!adminPage||!!adminState;$('adminContent').hidden=!adminPage||!adminState;
+  if(adminState&&adminPage)renderAdmin();else if(!adminPage)$('noticeCount').textContent='';
+}
+async function route(){document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('active','#'+s.id===location.hash||(!location.hash&&s.id==='home')));if(location.hash==='#admin')await loadAdmin();render()}
+$('adminLoginForm').onsubmit=async e=>{e.preventDefault();const field=$('adminPassword'),msg=$('adminLoginMessage');msg.textContent='';try{await postJson('/api/admin/login',{password:field.value});field.value='';if(await loadAdmin()){msg.textContent='';render()}else{msg.textContent='Не удалось открыть панель';msg.className='message error'}}catch(err){msg.textContent=err.message;msg.className='message error'}};
+$('adminLogout').onclick=async()=>{try{await postJson('/api/admin/logout',{});}catch{}adminState=null;render()};
+$('issueMode').onchange=async e=>{try{const result=await postJson('/api/admin/mode',{mode:e.target.value});adminState=result.state;publicState=await getPublicState();render()}catch(err){message(err.message,'error');render()}};
+$('takeForm').onsubmit=async e=>{e.preventDefault();try{const result=await postJson('/api/public/rent',{code:$('takeCode').value.trim(),first:$('first').value.trim(),last:$('last').value.trim(),group:$('className').value.trim()});publicState=result.state;e.target.reset();message('Аренда записана.');render()}catch(err){message(err.message,'error')}};
+$('returnForm').onsubmit=async e=>{e.preventDefault();try{const result=await postJson('/api/public/return',{code:$('returnCode').value.trim(),first:$('returnFirst').value.trim(),last:$('returnLast').value.trim(),group:$('returnClass').value.trim()});publicState=result.state;e.target.reset();message('Возврат записан.');render()}catch(err){message(err.message,'error')}};
+$('itemForm').onsubmit=async e=>{e.preventDefault();try{const result=await postJson('/api/admin/items',{action:'add',code:$('itemCode').value.trim(),name:$('itemName').value.trim()});adminState=result.state;publicState=await getPublicState();e.target.reset();render()}catch(err){message(err.message,'error')}};
+window.addEventListener('hashchange',route);
+try{publicState=await getPublicState();}catch(err){message(err.message,'error')}
+await route();
+setInterval(async()=>{try{publicState=await getPublicState();if(location.hash==='#admin'&&adminState)await loadAdmin();render()}catch{}},5000);
 })();
 </script>
 </body>
