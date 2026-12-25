@@ -53,7 +53,7 @@ footer{max-width:1180px;margin:auto;padding:0 24px 24px;color:#fff1e9;font-size:
 </section>
 <section id="return">
   <div class="page-head"><div><div class="eyebrow">Завершение аренды</div><h1>Вернуть аксессуар</h1></div><a href="#home">← На главную</a></div>
-  <div class="panel"><p class="sub">Возврат доступен всегда, даже если выдача закрыта.</p><form id="returnForm"><div class="grid"><div><label for="returnFirst">Имя</label><input id="returnFirst" required></div><div><label for="returnLast">Фамилия</label><input id="returnLast" required></div></div><label for="returnClass">Класс</label><input id="returnClass" placeholder="Например: 9А" required><label for="returnCode">Код аксессуара</label><input id="returnCode" inputmode="numeric" pattern="[0-9]+" title="Введите только цифры" placeholder="Только цифры, например 001" required><button>Принять возврат</button></form></div>
+  <div class="panel"><p class="sub">Возврат доступен всегда, даже если выдача закрыта. Введите только код аксессуара.</p><form id="returnForm"><label for="returnCode">Код аксессуара</label><input id="returnCode" inputmode="numeric" pattern="[0-9]+" title="Введите только цифры" placeholder="Только цифры, например 001" required><button>Принять возврат</button></form></div>
 </section>
 <section id="admin">
   <div class="page-head"><div><div class="eyebrow">Управление пилотом</div><h1>Панель администратора</h1></div><a href="#home">← На главную</a></div>
@@ -125,7 +125,7 @@ $('adminLoginForm').onsubmit=async e=>{e.preventDefault();const field=$('adminPa
 $('adminLogout').onclick=async()=>{try{await postJson('/api/admin/logout',{});}catch{}adminState=null;render()};
 $('issueMode').onchange=async e=>{try{const result=await postJson('/api/admin/mode',{mode:e.target.value});adminState=result.state;publicState=await getPublicState();render()}catch(err){message(err.message,'error');render()}};
 $('takeForm').onsubmit=async e=>{e.preventDefault();try{const result=await postJson('/api/public/rent',{code:$('takeCode').value.trim(),first:$('first').value.trim(),last:$('last').value.trim(),group:$('className').value.trim()});publicState=result.state;e.target.reset();message('Аренда записана.');render()}catch(err){message(err.message,'error')}};
-$('returnForm').onsubmit=async e=>{e.preventDefault();try{const result=await postJson('/api/public/return',{code:$('returnCode').value.trim(),first:$('returnFirst').value.trim(),last:$('returnLast').value.trim(),group:$('returnClass').value.trim()});publicState=result.state;e.target.reset();message('Возврат записан.');render()}catch(err){message(err.message,'error')}};
+$('returnForm').onsubmit=async e=>{e.preventDefault();try{const result=await postJson('/api/public/return',{code:$('returnCode').value.trim()});publicState=result.state;e.target.reset();message('Возврат записан.');render()}catch(err){message(err.message,'error')}};
 $('itemForm').onsubmit=async e=>{e.preventDefault();try{const result=await postJson('/api/admin/items',{action:'add',code:$('itemCode').value.trim(),name:$('itemName').value.trim()});adminState=result.state;publicState=await getPublicState();e.target.reset();render()}catch(err){message(err.message,'error')}};
 window.addEventListener('hashchange',route);
 try{publicState=await getPublicState();}catch(err){message(err.message,'error')}

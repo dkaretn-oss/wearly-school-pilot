@@ -421,22 +421,17 @@ class Handler(SimpleHTTPRequestHandler):
 
     def return_item(self, body):
         code = clean_text(body.get("code"), 16)
-        first = clean_text(body.get("first"), 80)
-        last = clean_text(body.get("last"), 80)
-        group = clean_text(body.get("group"), 32)
-        if not code.isascii() or not code.isdigit() or not first or not last or not group:
-            raise ValueError("Проверь имя, фамилию, класс и код аксессуара")
+        if not code.isascii() or not code.isdigit():
+            raise ValueError("Введите цифровой код аксессуара")
         with STATE_LOCK:
             state = load_state_unlocked()
             rental = next((r for r in active_rentals(state) if str(r.get("hatId")) == code), None)
             if not rental:
-                self.send_json(404, {"error": "Активная аренда не найдена"})
+                self.send_json(404, {"error": "Активная аренда с таким кодом не найдена"})
                 return
-            person = f"{last} {first}"
             rental["returnedAt"] = datetime.now(SCHOOL_TZ).isoformat()
-            rental["returnedBy"] = person
-            rental["returnGroup"] = group
-            state["events"].insert(0, {"kind": "Вернул", "hatId": code, "person": person, "details": "", "group": group, "at": rental["returnedAt"]})
+            rental["returnedBy"] = "По коду"
+            state["events"].insert(0, {"kind": "Вернул", "hatId": code, "person": "По коду", "details": "", "group": "", "at": rental["returnedAt"]})
             save_state_unlocked(state)
             result = public_view(state)
         self.send_json(200, {"ok": True, "state": result})
