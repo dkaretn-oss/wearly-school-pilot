@@ -81,9 +81,9 @@ footer{max-width:1180px;margin:auto;padding:0 24px 24px;color:#fff1e9;font-size:
 <script>
 (async()=>{
 const $=id=>document.getElementById(id);
-let publicState=null,adminState=null,adminLoading=null;
+let publicState=null,adminState=null,adminLoading=null,messageTimeout=null;
 const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-function message(text,type='success'){$('message').textContent=text;$('message').className='message '+type}
+function message(text,type='success'){clearTimeout(messageTimeout);$('message').textContent=text;$('message').className='message '+type;if(text)messageTimeout=setTimeout(()=>{$('message').textContent='';$('message').className='message'},10000)}
 async function getPublicState(){const r=await fetch('/api/public/state',{cache:'no-store'});if(!r.ok)throw Error('Не удалось загрузить сайт');return await r.json()}
 async function postJson(path,payload){const r=await fetch(path,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});let data={};try{data=await r.json()}catch{}if(!r.ok)throw Error(data.error||'Не удалось выполнить запрос');return data}
 function active(state){return (state?.rentals||[]).filter(r=>!r.returnedAt)}
